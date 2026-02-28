@@ -1,0 +1,426 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* BODY */
+body {
+    background: #f4f6f9;
+}
+
+/* HEADER */
+.header {
+    height: 60px;
+    background: #c4122f;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 25px;
+    position: fixed;
+    width: 100%;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    /* background-color: #fb3f3f;
+    padding: 5px;
+    border-radius: 5px; */
+    -webkit-text-stroke: 1px rgb(229, 224, 224);
+}
+
+.user-info {
+    font-size: 14px;
+}
+
+.user-info a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-left: 10px;
+    font-weight: bold;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 230px;
+    height: 100vh;
+    background: #1e1e2f;
+    position: fixed;
+    top: 60px;
+    left: 0;
+    padding-top: 20px;
+}
+
+.sidebar a {
+    display: block;
+    color: #ccc;
+    padding: 12px 20px;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.sidebar a:hover {
+    background: #c4122f;
+    color: white;
+}
+
+.sidebar a.active {
+    background: #c4122f;
+    color: white;
+}
+
+/* CONTENT AREA */
+.content {
+    margin-left: 230px;
+    margin-top: 60px;
+    padding: 25px;
+}
+
+/* CARD STYLE */
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+/* FOOTER */
+.footer {
+    background: #111;
+    color: #fff;
+    text-align: center;
+    padding: 10px;
+    position: fixed;
+    bottom: 0;
+    width: calc(100% - 230px);
+    margin-left: 230px;
+    font-size: 13px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #c4122f;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #a50f25;
+}
+
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #f1f1f1;
+}
+
+tr:hover {
+    background: #f9f9f9;
+}
+
+.btn {
+    background: #c4122f;
+    color: white;
+    padding: 8px 12px;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+.edit {
+    color: #007bff;
+    text-decoration: none;
+    margin-right: 8px;
+}
+
+.delete {
+    color: red;
+    text-decoration: none;
+}
+
+select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.completed {
+    color: green;
+    font-weight: bold;
+}
+
+.pending {
+    color: orange;
+    font-weight: bold;
+}
+
+.not-started {
+    color: red;
+    font-weight: bold;
+}
+
+.in-progress {
+    color: orange;
+    font-weight: bold;
+}
+
+
+.filter-bar {
+    margin-bottom: 15px;
+}
+
+.filter-bar input, .filter-bar select {
+    padding: 8px;
+    margin-right: 5px;
+}
+
+.progress-bar {
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+    height: 25px;
+    margin-top: 10px;
+}
+
+.progress-fill {
+    background: #28a745;
+    height: 100%;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    line-height: 25px;
+}
+
+.btn {
+    display: inline-block;
+    margin: 5px 5px 5px 0;
+    padding: 8px 14px;
+    background: #c4122f;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+
+.stat-box {
+    flex: 1;
+    min-width: 150px;
+    background: #f4f6f9;
+    padding: 15px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+}
+
+.stat-box h3 {
+    margin-top: 8px;
+    font-size: 24px;
+    color: #c4122f;
+}
+
+.footer {
+    background: #1e1e2f;
+    color: #cbd5e1;
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+.footer a {
+    color: #38bdf8;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.footer a:hover {
+    color: #0ea5e9;
+    text-decoration: underline;
+}
+
+.progress-bar {
+    width: 100%;
+    background: #eee;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 25px;
+    background: #28a745;
+    color: white;
+    text-align: center;
+    line-height: 25px;
+    width: 0%;
+}
+
+/* ============================= */
+/* RESPONSIVE DESIGN */
+/* ============================= */
+
+/* Tablet */
+@media (max-width: 992px) {
+
+    .sidebar {
+        width: 200px;
+    }
+
+    .content {
+        margin-left: 200px;
+        padding: 20px;
+    }
+
+    .footer {
+        width: calc(100% - 200px);
+        margin-left: 200px;
+    }
+
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+    /* HEADER */
+    .header {
+        padding: 0 15px;
+        height: 55px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .user-info {
+        font-size: 13px;
+    }
+
+    /* SIDEBAR MOBILE MODE */
+    .sidebar {
+        position: fixed;
+        left: -230px;
+        width: 230px;
+        transition: 0.3s ease;
+        z-index: 2000;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    /* CONTENT FULL WIDTH */
+    .content {
+        margin-left: 0;
+        padding: 15px;
+        margin-top: 55px;
+    }
+
+    /* FOOTER FULL WIDTH */
+    .footer {
+        width: 100%;
+        margin-left: 0;
+        position: relative;
+    }
+
+    /* CARD */
+    .card {
+        padding: 15px;
+    }
+
+    /* TABLE SCROLL */
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    /* BUTTON */
+    button, .btn {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    /* INPUT */
+    input, textarea, select {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+}
+
+/* Small Mobile */
+@media (max-width: 480px) {
+
+    .header {
+        flex-direction: column;
+        height: auto;
+        padding: 10px;
+        text-align: center;
+    }
+
+    .logo {
+        font-size: 16px;
+        margin-bottom: 5px;
+    }
+
+    .user-info {
+        font-size: 12px;
+    }
+
+    .content {
+        padding: 12px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .stat-box {
+        min-width: 100%;
+        margin-bottom: 10px;
+    }
+
+}
+.menu-toggle {
+    font-size: 22px;
+    cursor: pointer;
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .menu-toggle {
+        display: block;
+    }
+}
