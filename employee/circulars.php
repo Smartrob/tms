@@ -1,3 +1,11 @@
+
+<?php if(isset($_GET['success'])): ?>
+<div class="success">
+Circular acknowledged successfully
+</div>
+<?php endif; ?>
+
+
 <?php
 include("../includes/header.php");
 include("../includes/sidebar_employee.php");
@@ -8,9 +16,28 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
+
+
 $emp_id = $_SESSION['user_id'];
 
-$res = $conn->query("SELECT id, title FROM circulars WHERE status='active'");
+/* Fetch circulars with acknowledgement in single query (Performance Optimized) */
+$stmt = $conn->prepare("
+SELECT 
+    c.id, 
+    c.title, 
+    a.pdf_opened, 
+    a.acknowledged_at
+FROM circulars c
+LEFT JOIN circular_acknowledgements a 
+    ON c.id = a.circular_id 
+    AND a.employee_id = ?
+WHERE c.status = 'active'
+ORDER BY c.created_at DESC
+");
+
+$stmt->bind_param("i", $emp_id);
+$stmt->execute();
+$res = $stmt->get_result();
 ?>
 
 <div class="content">
@@ -26,63 +53,44 @@ $res = $conn->query("SELECT id, title FROM circulars WHERE status='active'");
             </tr>
 
             <?php
+            if($res->num_rows > 0){
+
             while ($c = $res->fetch_assoc()) {
 
-                // Fetch acknowledgement data (DO NOT insert here)
-                $ack = $conn->query("
-                    SELECT pdf_opened, acknowledged_at
-                    FROM circular_acknowledgements
-                    WHERE employee_id='$emp_id'
-                    AND circular_id='{$c['id']}'
-                ");
+                $pdf_opened = $c['pdf_opened'] ?? 0;
+                $acknowledged = $c['acknowledged_at'] ?? null;
 
-                if ($ack && $ack->num_rows > 0) {
+                /* Already acknowledged */
+                if (!empty($acknowledged)) {
 
-                    $data = $ack->fetch_assoc();
+                    $status = "<span class='completed'>Acknowledged</span>";
 
-                    // Already acknowledged
-                    if (!empty($data['acknowledged_at'])) {
+                    $btn = "
+                        <a href='open_circular_pdf.php?id={$c['id']}'
+                           target='_blank'
+                           class='btn'>
+                           View PDF
+                        </a>
+                    ";
 
-                        $status = "<span class='completed'>Acknowledged</span>";
+                }
+                /* PDF opened but not acknowledged */
+                elseif ($pdf_opened == 1) {
 
-                        $btn = "
-                            <a href='open_circular_pdf.php?id={$c['id']}'
-                               target='_blank'
-                               class='btn'>
-                               View PDF
-                            </a>
-                        ";
+                    $status = "<span class='in-progress'>Ready to Acknowledge</span>";
 
-                    }
-                    // PDF opened but not acknowledged
-                    elseif ($data['pdf_opened'] == 1) {
+                    $btn = "
+                        <a href='view_circular.php?id={$c['id']}'
+                           class='btn'>
+                           Acknowledge
+                        </a>
+                    ";
 
-                        $status = "<span class='in-progress'>Ready to Acknowledge</span>";
+                }
+                /* Not started */
+                else {
 
-                        $btn = "
-                            <a href='view_circular.php?id={$c['id']}'
-                               class='btn'>
-                               Acknowledge
-                            </a>
-                        ";
-                    }
-                    // Not read yet
-                    else {
-
-                        $status = "<span class='pending'>Read Required</span>";
-
-                        $btn = "
-                            <a href='view_circular.php?id={$c['id']}'
-                               class='btn'>
-                               Read Circular
-                            </a>
-                        ";
-                    }
-
-                } else {
-
-                    // No record yet
-                    $status = "<span class='pending'>Not Started</span>";
+                    $status = "<span class='pending'>Read Required</span>";
 
                     $btn = "
                         <a href='view_circular.php?id={$c['id']}'
@@ -93,9 +101,18 @@ $res = $conn->query("SELECT id, title FROM circulars WHERE status='active'");
                 }
 
                 echo "<tr>
-                        <td>{$c['title']}</td>
+                        <td>".htmlspecialchars($c['title'])."</td>
                         <td>$status</td>
                         <td>$btn</td>
+                      </tr>";
+            }
+
+            } else {
+
+                echo "<tr>
+                        <td colspan='3' style='text-align:center'>
+                        No Circulars Available
+                        </td>
                       </tr>";
             }
             ?>

@@ -11,7 +11,7 @@ if (!isset($_SESSION['user_id'])) {
 $id = $_GET['id'] ?? '';
 $emp_id = $_SESSION['user_id'];
 
-if ($id == '') {
+if (!is_numeric($id)) {
     header("Location: circulars.php");
     exit();
 }
@@ -29,52 +29,113 @@ if ($result->num_rows == 0) {
 
 $c = $result->fetch_assoc();
 
-/* Check acknowledgement status */
-$ack = $conn->query("
-    SELECT pdf_opened, acknowledged_at
-    FROM circular_acknowledgements
-    WHERE employee_id='$emp_id' AND circular_id='$id'
+/* Check acknowledgement */
+$stmt = $conn->prepare("
+SELECT pdf_opened, acknowledged_at 
+FROM circular_acknowledgements 
+WHERE employee_id=? 
+AND circular_id=?
 ");
 
+$stmt->bind_param("ii", $emp_id, $id);
+$stmt->execute();
+$ack = $stmt->get_result();
+
 $ack_data = $ack->num_rows > 0 ? $ack->fetch_assoc() : null;
+
+$pdf_opened = $ack_data['pdf_opened'] ?? 0;
 ?>
 
 <div class="content">
-    <div class="card">
-        <h2><?php echo htmlspecialchars($c['title']); ?></h2>
+<div class="card">
 
-        <!-- PDF Open Button -->
-        <a href="open_circular_pdf.php?id=<?php echo $id; ?>"
-           target="_blank"
-           class="btn">
-           Open PDF
-        </a>
+<h2><?php echo htmlspecialchars($c['title']); ?></h2>
 
-        <br><br>
+<a href="open_circular_pdf.php?id=<?php echo $id; ?>" 
+target="_blank"
+class="btn btn-primary"
+id="openPdfBtn">
+Open Circular PDF
+</a>
 
-        <?php if ($ack_data && !empty($ack_data['acknowledged_at'])): ?>
+<br><br>
 
-            <div class="completed">
-                You have already acknowledged this circular.
-            </div>
+<?php if ($ack_data && !empty($ack_data['acknowledged_at'])): ?>
 
-        <?php else: ?>
-
-            <form action="acknowledge_circular.php" method="POST">
-                <input type="hidden" name="circular_id" value="<?php echo $id; ?>">
-
-                <label>
-                    <input type="checkbox" name="agree" required>
-                    I have read and understood this safety circular
-                </label>
-
-                <br><br>
-                <button type="submit">Submit</button>
-            </form>
-
-        <?php endif; ?>
-
-    </div>
+<div class="completed">
+You have already acknowledged this circular
 </div>
+
+<?php else: ?>
+
+<?php if(!$pdf_opened): ?>
+<div class="pending">
+Please open circular PDF first
+</div>
+<?php else: ?>
+<div class="in-progress">
+PDF Opened — Please acknowledge
+</div>
+<?php endif; ?>
+
+<form id="ackForm" action="acknowledge_circular.php" method="POST">
+
+<input type="hidden" name="circular_id" value="<?php echo $id; ?>">
+
+<label>
+<input type="checkbox" 
+id="agree" 
+name="agree" 
+value="on"
+<?php echo !$pdf_opened ? 'disabled' : ''; ?>
+required>
+
+I have read and understood this circular
+</label>
+
+<br><br>
+
+<button 
+type="submit" 
+id="submitBtn" 
+class="btn"
+<?php echo !$pdf_opened ? 'disabled' : ''; ?>>
+Submit Acknowledgement
+</button>
+
+</form>
+
+<?php endif; ?>
+
+</div>
+</div>
+
+<script>
+
+var pdfOpened = <?php echo $pdf_opened ? 'true' : 'false'; ?>;
+
+var agreeBox = document.getElementById("agree");
+var submitBtn = document.getElementById("submitBtn");
+
+if(agreeBox){
+
+agreeBox.addEventListener("change", function() {
+
+if(this.checked && pdfOpened){
+submitBtn.disabled = false;
+}else{
+submitBtn.disabled = true;
+}
+
+});
+
+}
+
+/* Reload page when user comes back from PDF */
+window.addEventListener("focus", function() {
+location.reload();
+});
+
+</script>
 
 <?php include("../includes/footer.php"); ?>

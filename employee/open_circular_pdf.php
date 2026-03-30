@@ -10,50 +10,63 @@ if (!isset($_SESSION['user_id'])) {
 $emp_id = $_SESSION['user_id'];
 $circular_id = $_GET['id'] ?? '';
 
+/* Validate ID */
 if (!is_numeric($circular_id)) {
-    die("Invalid request");
+    header("Location: circulars.php");
+    exit();
 }
 
-/* Check circular exists and is active */
+/* Get Circular PDF */
 $stmt = $conn->prepare("
-    SELECT pdf_file 
-    FROM circulars 
-    WHERE id=? AND status='active'
+SELECT pdf_file 
+FROM circulars 
+WHERE id=? AND status='active'
 ");
+
 $stmt->bind_param("i", $circular_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows == 0) {
-    die("Circular not found");
+    header("Location: circulars.php");
+    exit();
 }
 
 $row = $result->fetch_assoc();
 $pdf_path = $row['pdf_file'];
 
 if (empty($pdf_path)) {
-    die("PDF not available");
+    header("Location: circulars.php");
+    exit();
 }
 
-/* Insert row ONLY if not exists */
-$insert = $conn->prepare("
-    INSERT IGNORE INTO circular_acknowledgements
-    (employee_id, circular_id)
-    VALUES (?, ?)
+/* Security Check - Prevent external path */
+if (!file_exists("../" . $pdf_path) && !file_exists($pdf_path)) {
+    header("Location: circulars.php");
+    exit();
+}
+
+/* Insert if not exists */
+$stmt = $conn->prepare("
+INSERT IGNORE INTO circular_acknowledgements
+(employee_id, circular_id)
+VALUES (?, ?)
 ");
-$insert->bind_param("ii", $emp_id, $circular_id);
-$insert->execute();
+
+$stmt->bind_param("ii", $emp_id, $circular_id);
+$stmt->execute();
 
 /* Mark PDF opened */
-$update = $conn->prepare("
-    UPDATE circular_acknowledgements
-    SET pdf_opened = 1
-    WHERE employee_id=? AND circular_id=?
+$stmt = $conn->prepare("
+UPDATE circular_acknowledgements
+SET pdf_opened = 1
+WHERE employee_id=? AND circular_id=?
 ");
-$update->bind_param("ii", $emp_id, $circular_id);
-$update->execute();
 
-/* Redirect to PDF */
+$stmt->bind_param("ii", $emp_id, $circular_id);
+$stmt->execute();
+
+/* Open PDF */
 header("Location: " . $pdf_path);
 exit();
 ?>

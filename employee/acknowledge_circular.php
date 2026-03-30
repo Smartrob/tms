@@ -7,59 +7,69 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
-$emp_id = $_SESSION['user_id'];
-$circular_id = $_POST['circular_id'] ?? '';
-
-if ($circular_id == '') {
+/* Allow ONLY POST request */
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header("Location: circulars.php");
     exit();
 }
 
-/* Fetch existing record ONLY (no insert here) */
+$emp_id = $_SESSION['user_id'];
+$circular_id = $_POST['circular_id'] ?? '';
+$agree = $_POST['agree'] ?? '';
+
+/* Validate Circular ID */
+if (!is_numeric($circular_id)) {
+    header("Location: circulars.php");
+    exit();
+}
+
+/* Checkbox must be ticked */
+if ($agree != 'on') {
+    header("Location: view_circular.php?id=".$circular_id);
+    exit();
+}
+
+/* Check acknowledgement record */
 $stmt = $conn->prepare("
-    SELECT pdf_opened, acknowledged_at
-    FROM circular_acknowledgements
-    WHERE employee_id=? AND circular_id=?
+SELECT pdf_opened, acknowledged_at
+FROM circular_acknowledgements
+WHERE employee_id=? AND circular_id=?
 ");
+
 $stmt->bind_param("ii", $emp_id, $circular_id);
 $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows == 0) {
-    // No record means PDF never opened
-    echo "<script>
-            alert('Please read the circular PDF before acknowledging.');
-            window.location='view_circular.php?id=$circular_id';
-          </script>";
+    header("Location: view_circular.php?id=".$circular_id);
     exit();
 }
 
-$check = $result->fetch_assoc();
+$data = $result->fetch_assoc();
 
 /* Block if PDF not opened */
-if ($check['pdf_opened'] != 1) {
-    echo "<script>
-            alert('Please read the circular PDF before acknowledging.');
-            window.location='view_circular.php?id=$circular_id';
-          </script>";
+if ($data['pdf_opened'] != 1) {
+    header("Location: view_circular.php?id=".$circular_id);
     exit();
 }
 
-/* Prevent double acknowledge */
-if (!empty($check['acknowledged_at'])) {
+/* Prevent double acknowledgement */
+if (!empty($data['acknowledged_at'])) {
     header("Location: circulars.php");
     exit();
 }
 
-/* Update acknowledgement */
-$update = $conn->prepare("
-    UPDATE circular_acknowledgements
-    SET acknowledged_at = NOW()
-    WHERE employee_id=? AND circular_id=?
+/* Final Acknowledge */
+$stmt = $conn->prepare("
+UPDATE circular_acknowledgements
+SET acknowledged_at = NOW()
+WHERE employee_id=? AND circular_id=?
 ");
-$update->bind_param("ii", $emp_id, $circular_id);
-$update->execute();
 
-header("Location: circulars.php");
+$stmt->bind_param("ii", $emp_id, $circular_id);
+$stmt->execute();
+
+/* Redirect back */
+header("Location: circulars.php?success=acknowledged");
 exit();
 ?>
