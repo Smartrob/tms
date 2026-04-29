@@ -424,3 +424,23 @@ select {
         display: block;
     }
 }
+
+
+.alert{
+padding:10px;
+margin-bottom:15px;
+border-radius:5px;
+font-weight:500;
+}
+
+.alert.error{
+background:#ffe6e6;
+color:#c00;
+}
+
+.alert.success{
+background:#e6ffe6;
+color:#008000;
+}
+
+

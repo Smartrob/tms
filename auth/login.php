@@ -50,6 +50,9 @@ font-weight:500;
 <input type="text" name="emp_code" placeholder="Employee Code" required>
 <input type="password" name="password" placeholder="Password" required>
 <button type="submit">Login</button>
+<p style="text-align:center; margin-top:10px;">
+<a href="forgot_password.php">Forgot Password?</a>
+</p>
 </form>
 
 </div>

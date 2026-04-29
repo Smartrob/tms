@@ -1,5 +1,6 @@
 
-<?php include("../auth/check_auth.php"); ?>
+<?php
+ include("../auth/check_auth.php"); ?>
 <link rel="stylesheet" href="../assets/dashboard.css">
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
 

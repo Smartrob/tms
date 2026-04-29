@@ -12,6 +12,10 @@ $current_page = basename($_SERVER['PHP_SELF']);
         echo 'active'; ?>">
         Dashboard
     </a>
+    <a href="profile.php" class="<?php if ($current_page == 'profile.php')
+        echo 'active'; ?>">
+        Profile
+    </a>
     <a href="modules.php" class="<?php if ($current_page == 'modules.php')
         echo 'active'; ?>">
         My Modules

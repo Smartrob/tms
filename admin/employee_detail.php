@@ -3,30 +3,61 @@ include("../includes/header.php");
 include("../includes/sidebar_admin.php");
 include("../config/db.php");
 
-$emp_id = $_GET['id'];
+/* Secure ID */
+$emp_id = $_GET['id'] ?? '';
 
-$emp = $conn->query("SELECT emp_code, name FROM users WHERE id='$emp_id'")->fetch_assoc();
+if(!is_numeric($emp_id)){
+    die("Invalid Employee");
+}
 
-$sql = "SELECT m.title, p.status, p.marks, p.attempts, p.completion_date
-        FROM modules m
-        LEFT JOIN employee_module_progress p 
-        ON m.id = p.module_id AND p.employee_id='$emp_id'";
+/* Fetch Employee Details */
+$stmt = $conn->prepare("
+SELECT emp_code, name, email, department, designation 
+FROM users 
+WHERE id=?
+");
+$stmt->bind_param("i", $emp_id);
+$stmt->execute();
+$emp = $stmt->get_result()->fetch_assoc();
 
-$result = $conn->query($sql);
+if(!$emp){
+    die("Employee not found");
+}
+
+/* Fetch Training Data */
+$stmt = $conn->prepare("
+SELECT m.title, p.status, p.marks, p.attempts, p.completion_date
+FROM modules m
+LEFT JOIN employee_module_progress p 
+ON m.id = p.module_id AND p.employee_id=?
+");
+
+$stmt->bind_param("i", $emp_id);
+$stmt->execute();
+$result = $stmt->get_result();
 ?>
 
 <div class="content">
 
+    <!-- Employee Details -->
     <div class="card">
         <h2>Employee Training Details</h2>
-        <p><b>Name:</b> <?php echo $emp['name']; ?></p>
-        <p><b>Employee Code:</b> <?php echo $emp['emp_code']; ?></p>
+
+        <p><b>Name:</b> <?php echo htmlspecialchars($emp['name']); ?></p>
+        <p><b>Employee Code:</b> <?php echo htmlspecialchars($emp['emp_code']); ?></p>
+        <p><b>Email:</b> <?php echo htmlspecialchars($emp['email'] ?? '-'); ?></p>
+        <p><b>Department:</b> <?php echo htmlspecialchars($emp['department'] ?? '-'); ?></p>
+        <p><b>Designation:</b> <?php echo htmlspecialchars($emp['designation'] ?? '-'); ?></p>
     </div>
+
+    <!-- Export Button -->
     <div class="card">
         <a href="export_employee_report.php?id=<?php echo $emp_id; ?>" class="btn">
             Export Excel
         </a>
     </div>
+
+    <!-- Training Table -->
     <div class="card">
         <table>
             <tr>
@@ -53,7 +84,7 @@ $result = $conn->query($sql);
                 $date = $row['completion_date'] ? $row['completion_date'] : "-";
 
                 echo "<tr>
-                        <td>{$row['title']}</td>
+                        <td>".htmlspecialchars($row['title'])."</td>
                         <td>$status</td>
                         <td>$marks</td>
                         <td>$attempts</td>
